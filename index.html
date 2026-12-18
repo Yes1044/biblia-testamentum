@@ -647,5 +647,10 @@ renderCanones(); renderTraducciones();
 $("estado").remove();
 cargarLibros().then(function(){ renderLibros(); abrirCapitulo(); });
 </script>
+  <script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+  </script>
 </body>
 </html>
