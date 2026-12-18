@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#111111">
+<meta name="description" content="Biblia Testamentum: lector de biblias de libre acceso — canon católico, ortodoxo, protestante, ortodoxo etíope y Tanaj masorético. Descargable para leer sin conexión.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23111'/%3E%3Cpath d='M50 22v56M34 40h32' stroke='%23e8c96a' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Biblia Testamentum</title>
+<style>
+  :root{
+    --bg:#111111; --bg2:#1a1a1a; --bg3:#222222; --ink:#eeeeee; --muted:#aaaaaa;
+    --gold:#e8c96a; --gold-ink:#111111; --line:#333333; --hl:rgba(232,201,106,.18);
+    --serif:Georgia,'Times New Roman',serif;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#faf6ec; --bg2:#ffffff; --bg3:#f1e9d6; --ink:#241d10; --muted:#6f6450;
+      --gold:#9a7b1e; --gold-ink:#ffffff; --line:#ddd2b8; --hl:rgba(154,123,30,.16); }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,select,input{min-height:2.25rem;font-family:inherit}
+  header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
+    padding:14px 16px 12px;text-align:center}
+  header h1{margin:0;font-size:clamp(22px,4vw,32px);letter-spacing:.5px}
+  header h1 .cross{color:var(--gold)}
+  header p{margin:6px auto 0;color:var(--muted);font-size:13px;line-height:1.55;max-width:760px}
+  .canons{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .canons button{background:var(--bg3);color:var(--ink);border:1px solid var(--line);
+    padding:8px 16px;border-radius:999px;font-size:14px;cursor:pointer}
+  .canons button.activo{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:bold}
+  .tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .tools select,.tools input{background:var(--bg2);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:7px 10px;font-size:14px;max-width:100%}
+  .tools input[type=search]{min-width:min(260px,72vw)}
+  .tools button{background:var(--bg3);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer}
+  .tools button.gold{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:bold}
+  .layout{display:grid;grid-template-columns:280px 1fr;gap:0;max-width:1280px;margin:0 auto;align-items:start}
+  aside{border-right:1px solid var(--line);padding:14px 10px 30px;position:sticky;top:0;
+    max-height:100vh;overflow:auto}
+  aside h2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);margin:16px 8px 8px}
+  aside h2:first-child{margin-top:2px}
+  .book{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);
+    padding:7px 10px;border-radius:8px;font-size:15px;cursor:pointer;min-height:2.25rem}
+  .book:hover{background:var(--bg3)}
+  .book.activo{background:var(--hl);color:var(--gold);font-weight:bold}
+  .book .tag{float:right;font-size:11px;color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;padding:1px 7px;margin-top:2px}
+  .book[disabled]{color:var(--muted);cursor:default;opacity:.65}
+  .book[disabled]:hover{background:none}
+  main{padding:18px clamp(14px,4vw,44px) 70px;min-width:0}
+  .crumb{color:var(--muted);font-size:13px;margin-bottom:4px}
+  main h2.titulo{margin:0 0 4px;font-size:clamp(24px,4vw,34px)}
+  .fuente{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
+  .chapters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}
+  .chapters button{min-width:2.4rem;padding:6px 8px;background:var(--bg3);color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:14px}
+  .chapters button.activo{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:bold}
+  .texto{font-size:var(--fs,19px);line-height:1.75;max-width:72ch}
+  .texto[dir=rtl]{font-size:calc(var(--fs,19px) + 5px);line-height:2}
+  .texto p{margin:0 0 .55em}
+  .texto h3{font-size:1.05em;color:var(--gold);margin:1.2em 0 .4em}
+  .vnum{color:var(--gold);font-size:.68em;font-weight:bold;vertical-align:super;margin-right:.35em}
+  .verso{border-radius:6px;padding:0 2px}
+  .verso.destacado{background:var(--hl)}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .compare h4{margin:0 0 8px;color:var(--gold);font-size:15px}
+  .navcap{display:flex;justify-content:space-between;gap:10px;margin-top:34px;flex-wrap:wrap}
+  .navcap button{background:var(--bg3);color:var(--ink);border:1px solid var(--line);
+    border-radius:999px;padding:9px 18px;cursor:pointer;font-size:14px}
+  .estado{color:var(--muted);font-size:15px;line-height:1.6;padding:22px 0}
+  .estado b{color:var(--ink)}
+  .resultados{margin-top:6px}
+  .resultado{display:block;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);
+    color:var(--ink);border-radius:10px;padding:10px 14px;margin:0 0 8px;cursor:pointer;font-size:15px;line-height:1.55}
+  .resultado b{color:var(--gold)}
+  footer{border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.7;
+    text-align:center;padding:20px 16px 34px;max-width:860px;margin:0 auto}
+  footer a{color:var(--gold)}
+  .movil-libros{display:none}
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr}
+    aside{display:none;border-right:0;position:static;max-height:none}
+    aside.abierto{display:block;border-bottom:1px solid var(--line)}
+    .movil-libros{display:inline-block}
+    .compare{grid-template-columns:1fr}
+    header{position:static}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="cross">✚</span> Biblia Testamentum</h1>
+  <p>Biblias de libre acceso: canon católico, ortodoxo, protestante, ortodoxo etíope
+     y el Tanaj con el texto masorético. Busca por palabras o por referencia, como «Juan 3:16».</p>
+  <nav class="canons" id="canons" aria-label="Canon"></nav>
+  <div class="tools">
+    <button class="movil-libros" id="btnLibros" type="button">☰ Libros</button>
+    <select id="traduccion" aria-label="Traducción"></select>
+    <select id="comparar" aria-label="Comparar con otra traducción"></select>
+    <input type="search" id="buscador" placeholder="Buscar: «fe» o «Salmos 23:1»" aria-label="Buscar en la Biblia">
+    <button id="btnBuscar" type="button">Buscar</button>
+    <button id="btnMenos" type="button" aria-label="Letra más pequeña">A−</button>
+    <button id="btnMas" type="button" aria-label="Letra más grande">A+</button>
+    <button class="gold" id="btnDescargar" type="button">⬇ Descargar sin conexión</button>
+  </div>
+  <p id="descargaNota" style="font-size:12px"></p>
+</header>
+
+<div class="layout">
+  <aside id="libros" aria-label="Libros"></aside>
+  <main id="principal">
+    <div class="estado" id="estado">Cargando…</div>
+    <div id="contenido"></div>
+  </main>
+</div>
+
+<footer>
+  Textos de dominio público o licencia libre servidos por
+  <a href="https://bible.helloao.org" target="_blank" rel="noopener">HelloAO Bible API</a> y
+  <a href="https://en.wikisource.org" target="_blank" rel="noopener">Wikisource</a> (libros etíopes, en inglés).
+  El botón «Descargar sin conexión» guarda esta misma página como un solo archivo HTML
+  con la traducción elegida completa dentro, para leerla sin internet.
+  El canon etíope tradicional cuenta 81 libros agrupando algunos de forma distinta;
+  aquí se listan por separado.
+</footer>
+
+<script>
+"use strict";
+/* ============ Datos: libros, cánones y traducciones libres ============ */
+var NOMBRES = {
+  GEN:"Génesis",EXO:"Éxodo",LEV:"Levítico",NUM:"Números",DEU:"Deuteronomio",JOS:"Josué",
+  JDG:"Jueces",RUT:"Rut", "1SA":"1 Samuel","2SA":"2 Samuel","1KI":"1 Reyes","2KI":"2 Reyes",
+  "1CH":"1 Crónicas","2CH":"2 Crónicas",EZR:"Esdras",NEH:"Nehemías",EST:"Ester",JOB:"Job",
+  PSA:"Salmos",PRO:"Proverbios",ECC:"Eclesiastés",SNG:"Cantar de los Cantares",ISA:"Isaías",
+  JER:"Jeremías",LAM:"Lamentaciones",EZK:"Ezequiel",DAN:"Daniel",HOS:"Oseas",JOL:"Joel",
+  AMO:"Amós",OBA:"Abdías",JON:"Jonás",MIC:"Miqueas",NAM:"Nahúm",HAB:"Habacuc",ZEP:"Sofonías",
+  HAG:"Hageo",ZEC:"Zacarías",MAL:"Malaquías",
+  MAT:"Mateo",MRK:"Marcos",LUK:"Lucas",JHN:"Juan",ACT:"Hechos",ROM:"Romanos",
+  "1CO":"1 Corintios","2CO":"2 Corintios",GAL:"Gálatas",EPH:"Efesios",PHP:"Filipenses",
+  COL:"Colosenses","1TH":"1 Tesalonicenses","2TH":"2 Tesalonicenses","1TI":"1 Timoteo",
+  "2TI":"2 Timoteo",TIT:"Tito",PHM:"Filemón",HEB:"Hebreos",JAS:"Santiago","1PE":"1 Pedro",
+  "2PE":"2 Pedro","1JN":"1 Juan","2JN":"2 Juan","3JN":"3 Juan",JUD:"Judas",REV:"Apocalipsis",
+  TOB:"Tobías",JDT:"Judit",ESG:"Ester (griego)",WIS:"Sabiduría",SIR:"Sirácida (Eclesiástico)",
+  BAR:"Baruc",LJE:"Carta de Jeremías","1MA":"1 Macabeos","2MA":"2 Macabeos","3MA":"3 Macabeos",
+  "4MA":"4 Macabeos","1ES":"1 Esdras","2ES":"2 Esdras (4 Esdras)",MAN:"Oración de Manasés",
+  PS2:"Salmo 151",DAG:"Daniel (griego)",S3Y:"Canto de los tres jóvenes",SUS:"Susana",BEL:"Bel y el dragón",
+  ENOC:"1 Enoc","1MEQ":"1 Meqabyan","2MEQ":"2 Meqabyan","3MEQ":"3 Meqabyan",
+  JUB:"Jubileos",SIN1:"Sinodos I · Ser'ata Seyon",SIN2:"Sinodos II · Te'ezaz",
+  SIN3:"Sinodos III · Gessew",SIN4:"Sinodos IV · Abtelis",
+  ALI1:"1 Libro de la Alianza",ALI2:"2 Libro de la Alianza",
+  QAL:"Clemente etiópico (Qalementos)",DID:"Didascalia etiópica",JOSIP:"Josippon"
+};
+var AT66 = ["GEN","EXO","LEV","NUM","DEU","JOS","JDG","RUT","1SA","2SA","1KI","2KI","1CH","2CH",
+  "EZR","NEH","EST","JOB","PSA","PRO","ECC","SNG","ISA","JER","LAM","EZK","DAN","HOS","JOL",
+  "AMO","OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL"];
+var NT27 = ["MAT","MRK","LUK","JHN","ACT","ROM","1CO","2CO","GAL","EPH","PHP","COL","1TH","2TH",
+  "1TI","2TI","TIT","PHM","HEB","JAS","1PE","2PE","1JN","2JN","3JN","JUD","REV"];
+var AT_CAT = ["GEN","EXO","LEV","NUM","DEU","JOS","JDG","RUT","1SA","2SA","1KI","2KI","1CH","2CH",
+  "EZR","NEH","TOB","JDT","EST","1MA","2MA","JOB","PSA","PRO","ECC","SNG","WIS","SIR","ISA","JER",
+  "LAM","BAR","EZK","DAN","HOS","JOL","AMO","OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL"];
+var AT_ORT = ["GEN","EXO","LEV","NUM","DEU","JOS","JDG","RUT","1SA","2SA","1KI","2KI","1CH","2CH",
+  "1ES","EZR","NEH","TOB","JDT","EST","1MA","2MA","3MA","JOB","PSA","PS2","PRO","ECC","SNG","WIS",
+  "SIR","ISA","JER","LAM","BAR","LJE","EZK","DAN","HOS","JOL","AMO","OBA","JON","MIC","NAM","HAB",
+  "ZEP","HAG","ZEC","MAL","MAN","4MA"];
+var AT_ETI = ["GEN","EXO","LEV","NUM","DEU","JOS","JDG","RUT","1SA","2SA","1KI","2KI","1CH","2CH",
+  "JUB","ENOC","1ES","EZR","NEH","TOB","JDT","EST","1MA","2MA","1MEQ","2MEQ","3MEQ","JOB","PSA",
+  "PRO","ECC","SNG","WIS","SIR","ISA","JER","LAM","BAR","EZK","DAN","HOS","JOL","AMO","OBA","JON",
+  "MIC","NAM","HAB","ZEP","HAG","ZEC","MAL","2ES","JOSIP"];
+var NT_ETI = NT27.concat(["SIN1","SIN2","SIN3","SIN4","ALI1","ALI2","QAL","DID"]);
+var TANAJ = [
+  {sec:"Torá", books:["GEN","EXO","LEV","NUM","DEU"]},
+  {sec:"Nevi'im · Profetas", books:["JOS","JDG","1SA","2SA","1KI","2KI","ISA","JER","EZK",
+    "HOS","JOL","AMO","OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL"]},
+  {sec:"Ketuvim · Escritos", books:["PSA","PRO","JOB","SNG","RUT","LAM","ECC","EST",
+    "DAN","EZR","NEH","1CH","2CH"]}
+];
+var TR = {
+  spa_bll:{label:"Español · Biblia Libre Latinoamericana (con deuterocanónicos)",dir:"ltr"},
+  spa_blm:{label:"Español · Biblia Libre para el Mundo",dir:"ltr"},
+  spa_r09:{label:"Español · Reina-Valera 1909",dir:"ltr"},
+  spa_bes:{label:"Español · Español Sencillo",dir:"ltr"},
+  eng_webc:{label:"English · World English Bible, Catholic",dir:"ltr"},
+  eng_weu:{label:"English · World English Bible, with Deuterocanon",dir:"ltr"},
+  eng_dra:{label:"English · Douay-Rheims",dir:"ltr"},
+  eng_kja:{label:"English · King James with Apocrypha",dir:"ltr"},
+  eng_boy:{label:"English · Brenton Septuagint",dir:"ltr"},
+  grc_bre:{label:"Ελληνικά · Septuaginta griega",dir:"ltr"},
+  grc_byz:{label:"Ελληνικά · Nuevo Testamento bizantino",dir:"ltr"},
+  lat_clv:{label:"Latina · Vulgata Clementina",dir:"ltr"},
+  amh_amh:{label:"አማርኛ · Biblia en amárico",dir:"ltr"},
+  hbo_wlc:{label:"עברית · Texto masorético (Westminster Leningrad Codex)",dir:"rtl"},
+  HBOMAS:{label:"עברית · Hebreo masorético",dir:"rtl"},
+  eng_jps:{label:"English · JPS Tanakh 1917",dir:"ltr"},
+  eng_met:{label:"English · Masoretic English Tanakh",dir:"ltr"},
+  eng_kjv:{label:"English · King James Version",dir:"ltr"},
+  eng_asv:{label:"English · American Standard Version",dir:"ltr"},
+  eng_ylt:{label:"English · Young's Literal Translation",dir:"ltr"}
+};
+var CANONES = {
+  catolico:{label:"Católico", grupos:[{sec:"Antiguo Testamento",books:AT_CAT},{sec:"Nuevo Testamento",books:NT27}],
+    traducciones:["spa_bll","spa_blm","eng_webc","eng_dra","lat_clv","eng_weu"]},
+  ortodoxo:{label:"Ortodoxo", grupos:[{sec:"Antiguo Testamento",books:AT_ORT},{sec:"Nuevo Testamento",books:NT27}],
+    traducciones:["spa_bll","spa_blm","eng_weu","eng_boy","grc_bre","eng_kja","grc_byz"]},
+  protestante:{label:"Protestante", grupos:[{sec:"Antiguo Testamento",books:AT66},{sec:"Nuevo Testamento",books:NT27}],
+    traducciones:["spa_r09","spa_bes","spa_bll","spa_blm","eng_kjv","eng_asv","eng_ylt"]},
+  etiope:{label:"Ortodoxo etíope", grupos:[{sec:"Antiguo Testamento",books:AT_ETI},{sec:"Nuevo Testamento",books:NT_ETI}],
+    traducciones:["spa_bll","spa_blm","amh_amh","eng_weu","eng_kja"]},
+  tanaj:{label:"Tanaj", grupos:TANAJ,
+    traducciones:["hbo_wlc","HBOMAS","eng_jps","eng_met","spa_r09"]}
+};
+/* Libros etíopes con texto libre en Wikisource (inglés, dominio público) */
+var ESPECIALES = {
+  ENOC:{capitulos:108, nota:"Traducción de R. H. Charles (dominio público), vía Wikisource, en inglés."},
+  "1MEQ":{capitulos:7, nota:"Proyecto Free Bible de Wikisource, en inglés. Solo los capítulos 1–7 tienen traducción libre; del 8 al 36 se conserva el texto en ge'ez."},
+  "2MEQ":{capitulos:21, nota:"Proyecto Free Bible de Wikisource, en inglés."},
+  "3MEQ":{capitulos:10, nota:"Proyecto Free Bible de Wikisource, en inglés."}
+};
+var SIN_TEXTO = {JUB:1,SIN1:1,SIN2:1,SIN3:1,SIN4:1,ALI1:1,ALI2:1,QAL:1,DID:1,JOSIP:1};
+
+/* ============ Estado ============ */
+var estado = {canon:"catolico", traduccion:"spa_bll", comparar:"", libro:"GEN", capitulo:1, fs:19};
+var librosTraduccion = {};   /* id -> nº capítulos en la traducción actual */
+var cacheCapitulos = {};
+var indiceCompleto = {};     /* traducción -> datos completos (búsqueda / sin conexión) */
+var OFFLINE = window.__OFFLINE__ || null;         /* datos incrustados en la copia descargada */
+var OFFLINE_TR = window.__OFFLINE_TR__ || null;
+if (OFFLINE && OFFLINE_TR) indiceCompleto[OFFLINE_TR] = OFFLINE;
+
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function sinAcentos(s){ return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+
+/* ============ Carga de datos ============ */
+function apiLibros(tr){
+  if (indiceCompleto[tr]) return Promise.resolve(indiceCompleto[tr].books);
+  return fetch("https://bible.helloao.org/api/"+tr+"/books.json")
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(d){ return d.books; });
+}
+var CAPITULOS = {GEN:50,EXO:40,LEV:27,NUM:36,DEU:34,JOS:24,JDG:21,RUT:4,"1SA":31,"2SA":24,
+  "1KI":22,"2KI":25,"1CH":29,"2CH":36,EZR:10,NEH:13,EST:10,JOB:42,PSA:150,PRO:31,ECC:12,SNG:8,
+  ISA:66,JER:52,LAM:5,EZK:48,DAN:12,HOS:14,JOL:3,AMO:9,OBA:1,JON:4,MIC:7,NAM:3,HAB:3,ZEP:3,
+  HAG:2,ZEC:14,MAL:4,MAT:28,MRK:16,LUK:24,JHN:21,ACT:28,ROM:16,"1CO":16,"2CO":13,GAL:6,EPH:6,
+  PHP:4,COL:4,"1TH":5,"2TH":3,"1TI":6,"2TI":4,TIT:3,PHM:1,HEB:13,JAS:5,"1PE":5,"2PE":3,
+  "1JN":5,"2JN":1,"3JN":1,JUD:1,REV:22,TOB:14,JDT:16,ESG:10,WIS:19,SIR:51,BAR:6,LJE:1,
+  "1MA":16,"2MA":15,"3MA":7,"4MA":18,"1ES":9,"2ES":16,MAN:1,PS2:1,DAG:14,S3Y:1,SUS:1,BEL:1};
+function cobertura(tr){
+  var deutero = ["TOB","JDT","ESG","WIS","SIR","BAR","LJE","1MA","2MA","3MA","4MA","1ES","2ES","MAN","PS2","DAG"];
+  if (["spa_bll","spa_blm","eng_weu","eng_kja"].indexOf(tr)>=0) return AT66.concat(NT27,deutero);
+  if (["eng_webc","eng_dra","lat_clv"].indexOf(tr)>=0)
+    return AT66.concat(NT27,["TOB","JDT","ESG","WIS","SIR","BAR","1MA","2MA","DAG"]);
+  if (["eng_boy","grc_bre"].indexOf(tr)>=0) return AT66.concat(deutero,["S3Y","SUS","BEL"]);
+  if (tr==="grc_byz") return NT27;
+  if (["hbo_wlc","HBOMAS","eng_jps","eng_met"].indexOf(tr)>=0) return AT66;
+  return AT66.concat(NT27);
+}
+function cargarLibros(){
+  return apiLibros(estado.traduccion).then(function(books){
+    librosTraduccion = {};
+    books.forEach(function(b){ librosTraduccion[b.id] = b.numberOfChapters; });
+  }).catch(function(){
+    /* Sin conexión con la fuente: se usa la cobertura conocida de la traducción
+       para que la lista de libros siga navegable. */
+    librosTraduccion = {};
+    cobertura(estado.traduccion).forEach(function(id){ librosTraduccion[id] = CAPITULOS[id]||0; });
+  });
+}
+function textoPlano(contenido){
+  if (typeof contenido === "string") return contenido;
+  if (Array.isArray(contenido)) return contenido.map(textoPlano).join("");
+  if (contenido && typeof contenido === "object"){
+    if (contenido.noteId !== undefined) return "";
+    if (typeof contenido.text === "string") return contenido.text;
+    if (contenido.content) return textoPlano(contenido.content);
+  }
+  return "";
+}
+function versiculosDeCapitulo(cap){
+  var out = [];
+  (cap.content || []).forEach(function(item){
+    if (item.type === "verse"){
+      var t = item.text !== undefined ? item.text : textoPlano(item.content);
+      out.push({n:item.number, texto:String(t).trim()});
+    } else if (item.type === "heading"){
+      out.push({titulo:textoPlano(item.content).trim()});
+    }
+  });
+  return out;
+}
+function capituloDe(tr, libro, cap){
+  var clave = tr+"/"+libro+"/"+cap;
+  if (cacheCapitulos[clave]) return Promise.resolve(cacheCapitulos[clave]);
+  var desdeIndice = function(datos){
+    var b = (datos.books||[]).filter(function(x){ return x.id===libro; })[0];
+    if (!b) throw new Error("libro no incluido");
+    var c = (b.chapters||[]).filter(function(x){ return x.chapter && x.chapter.number===cap; })[0];
+    if (!c) throw new Error("capítulo no incluido");
+    return versiculosDeCapitulo(c.chapter);
+  };
+  var p;
+  if (indiceCompleto[tr]) p = Promise.resolve().then(function(){ return desdeIndice(indiceCompleto[tr]); });
+  else p = fetch("https://bible.helloao.org/api/"+tr+"/"+libro+"/"+cap+".json")
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(d){ return versiculosDeCapitulo(d.chapter); });
+  return p.then(function(v){ cacheCapitulos[clave]=v; return v; });
+}
+function indiceDe(tr){
+  if (indiceCompleto[tr]) return Promise.resolve(indiceCompleto[tr]);
+  return fetch("https://bible.helloao.org/api/"+tr+"/complete.simple.json")
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(d){ indiceCompleto[tr]=d; return d; });
+}
+
+/* Libros etíopes desde Wikisource */
+function limpiarWiki(t){
+  return t
+    .replace(/\{\{[\s\S]*?\}\}/g," ")
+    .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,"$1")
+    .replace(/'''?/g,"")
+    .replace(/<[^>]+>/g," ")
+    .replace(/^=+[^=]+=+\s*$/gm," ")
+    .replace(/[ \t]+/g," ");
+}
+function capituloEspecial(libro, cap){
+  var clave = "wiki/"+libro+"/"+cap;
+  if (cacheCapitulos[clave]) return Promise.resolve(cacheCapitulos[clave]);
+  var pagina, extraer;
+  if (libro === "ENOC"){
+    pagina = "The Book of Enoch (Charles)/Chapter " + (cap<10?"0":"") + cap;
+    extraer = function(t){ return t; };
+  } else {
+    pagina = "Translation:" + libro.replace("MEQ","_Meqabyan");
+    extraer = function(t){
+      var partes = t.split(/^==\s*Chapter\s+(\d+)\s*==\s*$/m);
+      if (partes.length < 3) partes = t.split(/^Chapter\s+(\d+)\s*$/m);
+      for (var i=1;i<partes.length;i+=2) if (+partes[i]===cap) return partes[i+1];
+      return "";
+    };
+  }
+  var url = "https://en.wikisource.org/w/api.php?action=parse&prop=wikitext&format=json&origin=*&page="
+    + encodeURIComponent(pagina);
+  return fetch(url).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(d){
+      if (!d.parse) throw new Error("sin página");
+      var t = limpiarWiki(extraer(d.parse.wikitext["*"]));
+      var versos = [], re = /(?:^|\s)\[?(\d{1,3})\]?\.?\s+(?=[A-Z“"'(])/g, m, marcas=[];
+      while ((m = re.exec(t)) !== null) marcas.push({n:+m[1], ini:m.index+m[0].length, pos:m.index});
+      /* quedarse con la secuencia creciente 1,2,3… */
+      var seq=[], esperado=1;
+      marcas.forEach(function(x){ if (x.n===esperado){ seq.push(x); esperado++; } });
+      if (seq.length >= 2){
+        for (var i=0;i<seq.length;i++){
+          var fin = i+1<seq.length ? seq[i+1].pos : t.length;
+          var txt = t.slice(seq[i].ini, fin).replace(/\s+/g," ").trim();
+          if (txt) versos.push({n:seq[i].n, texto:txt});
+        }
+      } else {
+        t.split(/\n\s*\n/).forEach(function(p,i){
+          p = p.replace(/\s+/g," ").trim();
+          if (p.length>2) versos.push({n:i+1, texto:p});
+        });
+      }
+      if (!versos.length) throw new Error("vacío");
+      cacheCapitulos[clave]=versos;
+      return versos;
+    });
+}
+
+/* ============ Interfaz ============ */
+function librosDelCanon(){
+  var out=[];
+  CANONES[estado.canon].grupos.forEach(function(g){ out=out.concat(g.books); });
+  return out;
+}
+function capitulosDe(libro){
+  if (ESPECIALES[libro]) return ESPECIALES[libro].capitulos;
+  return librosTraduccion[libro] || 0;
+}
+function disponible(libro){
+  if (ESPECIALES[libro]) return true;
+  if (SIN_TEXTO[libro]) return false;
+  return capitulosDe(libro) > 0;
+}
+function renderCanones(){
+  $("canons").innerHTML = Object.keys(CANONES).map(function(id){
+    return '<button type="button" data-canon="'+id+'" class="'+(id===estado.canon?"activo":"")+'">'
+      + esc(CANONES[id].label) + "</button>";
+  }).join("");
+  Array.prototype.forEach.call($("canons").children, function(b){
+    b.onclick = function(){ cambiarCanon(b.getAttribute("data-canon")); };
+  });
+}
+function renderTraducciones(){
+  var lista = CANONES[estado.canon].traducciones;
+  $("traduccion").innerHTML = lista.map(function(id){
+    return '<option value="'+id+'"'+(id===estado.traduccion?" selected":"")+">"+esc(TR[id].label)+"</option>";
+  }).join("");
+  $("comparar").innerHTML = '<option value="">Comparar con… (ninguna)</option>' + lista
+    .filter(function(id){ return id!==estado.traduccion; })
+    .map(function(id){
+      return '<option value="'+id+'"'+(id===estado.comparar?" selected":"")+">"+esc(TR[id].label)+"</option>";
+    }).join("");
+}
+function renderLibros(){
+  var html = "";
+  CANONES[estado.canon].grupos.forEach(function(g){
+    html += "<h2>"+esc(g.sec)+"</h2>";
+    g.books.forEach(function(id){
+      var disp = disponible(id);
+      var tag = ESPECIALES[id] ? '<span class="tag">inglés</span>'
+        : SIN_TEXTO[id] ? '<span class="tag">sin texto libre</span>'
+        : !disp ? '<span class="tag">no en esta traducción</span>' : "";
+      html += '<button type="button" class="book'+(id===estado.libro?" activo":"")+'" data-libro="'+id+'"'
+        + (disp?"":" disabled") + ">" + esc(NOMBRES[id]||id) + tag + "</button>";
+    });
+  });
+  $("libros").innerHTML = html;
+  Array.prototype.forEach.call($("libros").querySelectorAll(".book:not([disabled])"), function(b){
+    b.onclick = function(){
+      estado.libro = b.getAttribute("data-libro"); estado.capitulo = 1;
+      $("libros").classList.remove("abierto");
+      renderLibros(); abrirCapitulo();
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+  });
+}
+function htmlVersos(versos, dir, destacar){
+  var html = '<div class="texto" dir="'+dir+'" style="--fs:'+estado.fs+'px">';
+  versos.forEach(function(v){
+    if (v.titulo) html += "<h3>"+esc(v.titulo)+"</h3>";
+    else html += '<p><span class="verso'+(destacar===v.n?" destacado":"")+'" id="v'+v.n+'">'
+      + '<span class="vnum">'+v.n+"</span>"+esc(v.texto)+"</span></p>";
+  });
+  return html + "</div>";
+}
+function vecino(delta){
+  var lista = librosDelCanon().filter(disponible);
+  var i = lista.indexOf(estado.libro);
+  var cap = estado.capitulo + delta;
+  if (cap >= 1 && cap <= capitulosDe(estado.libro)) return {libro:estado.libro, capitulo:cap};
+  var j = i + delta;
+  if (j < 0 || j >= lista.length) return null;
+  var libro = lista[j];
+  return {libro:libro, capitulo: delta>0 ? 1 : capitulosDe(libro)};
+}
+function abrirCapitulo(destacar){
+  var libro = estado.libro, cap = estado.capitulo;
+  var total = capitulosDe(libro);
+  var nota = ESPECIALES[libro] ? ESPECIALES[libro].nota
+    : TR[estado.traduccion].label + " · texto de libre acceso vía HelloAO.";
+  var caps = "";
+  for (var i=1;i<=total;i++)
+    caps += '<button type="button" data-cap="'+i+'" class="'+(i===cap?"activo":"")+'">'+i+"</button>";
+  $("contenido").innerHTML =
+    '<div class="crumb">'+esc(CANONES[estado.canon].label)+" · "+esc(NOMBRES[libro]||libro)+"</div>"
+    + '<h2 class="titulo">'+esc(NOMBRES[libro]||libro)+" "+cap+"</h2>"
+    + '<p class="fuente">'+esc(nota)+"</p>"
+    + '<div class="chapters" aria-label="Capítulos">'+caps+"</div>"
+    + '<div id="textoCap"><p class="estado">Cargando el capítulo…</p></div>';
+  Array.prototype.forEach.call($("contenido").querySelectorAll("[data-cap]"), function(b){
+    b.onclick = function(){ estado.capitulo = +b.getAttribute("data-cap"); abrirCapitulo(); };
+  });
+  var promesa = ESPECIALES[libro] ? capituloEspecial(libro, cap)
+    : capituloDe(estado.traduccion, libro, cap);
+  promesa.then(function(versos){
+    if (estado.libro!==libro || estado.capitulo!==cap) return;
+    var dir = ESPECIALES[libro] ? "ltr" : TR[estado.traduccion].dir;
+    var pintar = function(htmlExtra){
+      var ant = vecino(-1), sig = vecino(1);
+      $("textoCap").innerHTML = htmlExtra
+        + '<div class="navcap">'
+        + (ant ? '<button type="button" id="btnAnt">← '+esc(NOMBRES[ant.libro])+" "+ant.capitulo+"</button>" : "<span></span>")
+        + (sig ? '<button type="button" id="btnSig">'+esc(NOMBRES[sig.libro])+" "+sig.capitulo+" →</button>" : "<span></span>")
+        + "</div>";
+      if (ant) $("btnAnt").onclick = function(){ estado.libro=ant.libro; estado.capitulo=ant.capitulo; renderLibros(); abrirCapitulo(); window.scrollTo(0,0); };
+      if (sig) $("btnSig").onclick = function(){ estado.libro=sig.libro; estado.capitulo=sig.capitulo; renderLibros(); abrirCapitulo(); window.scrollTo(0,0); };
+      if (destacar){
+        var el = document.getElementById("v"+destacar);
+        if (el) el.scrollIntoView({block:"center"});
+      }
+    };
+    if (estado.comparar && !ESPECIALES[libro]){
+      capituloDe(estado.comparar, libro, cap).then(function(otros){
+        pintar('<div class="compare"><div><h4>'+esc(TR[estado.traduccion].label)+"</h4>"
+          + htmlVersos(versos, dir, destacar) + "</div><div><h4>"+esc(TR[estado.comparar].label)+"</h4>"
+          + htmlVersos(otros, TR[estado.comparar].dir, null) + "</div></div>");
+      }).catch(function(){ pintar(htmlVersos(versos, dir, destacar)); });
+    } else {
+      pintar(htmlVersos(versos, dir, destacar));
+    }
+  }).catch(function(){
+    if (estado.libro!==libro || estado.capitulo!==cap) return;
+    $("textoCap").innerHTML = '<p class="estado"><b>No se pudo cargar este capítulo.</b> '
+      + "Puede ser falta de conexión: los textos se traen de fuentes libres en línea, "
+      + "salvo en la copia descargada sin conexión. Revisa tu internet y vuelve a tocar el capítulo.</p>";
+  });
+}
+function cambiarCanon(canon){
+  estado.canon = canon;
+  var lista = CANONES[canon].traducciones;
+  if (lista.indexOf(estado.traduccion) < 0) estado.traduccion = lista[0];
+  if (estado.comparar && lista.indexOf(estado.comparar) < 0) estado.comparar = "";
+  renderCanones(); renderTraducciones();
+  cargarLibros().then(function(){
+    if (!disponible(estado.libro) || librosDelCanon().indexOf(estado.libro) < 0){
+      estado.libro = librosDelCanon().filter(disponible)[0] || "GEN";
+      estado.capitulo = 1;
+    }
+    renderLibros(); abrirCapitulo();
+  });
+}
+
+/* ============ Buscador ============ */
+var ALIAS = {gn:"GEN",genesis:"GEN",ex:"EXO",exodo:"EXO",lv:"LEV",nm:"NUM",dt:"DEU",josue:"JOS",
+  jueces:"JDG",rut:"RUT",salmos:"PSA",salmo:"PSA",ps:"PSA",proverbios:"PRO",eclesiastes:"ECC",
+  cantar:"SNG",cantares:"SNG",isaias:"ISA",jeremias:"JER",lamentaciones:"LAM",ezequiel:"EZK",
+  daniel:"DAN",oseas:"HOS",joel:"JOL",amos:"AMO",abdias:"OBA",jonas:"JON",miqueas:"MIC",
+  nahum:"NAM",habacuc:"HAB",sofonias:"ZEP",hageo:"HAG",zacarias:"ZEC",malaquias:"MAL",
+  mateo:"MAT",marcos:"MRK",lucas:"LUK",juan:"JHN",jn:"JHN",hechos:"ACT",romanos:"ROM",
+  galatas:"GAL",efesios:"EPH",filipenses:"PHP",colosenses:"COL",tito:"TIT",filemon:"PHM",
+  hebreos:"HEB",santiago:"JAS",judas:"JUD",apocalipsis:"REV",tobias:"TOB",judit:"JDT",
+  sabiduria:"WIS",siracida:"SIR",eclesiastico:"SIR",baruc:"BAR",enoc:"ENOC",meqabyan:"1MEQ"};
+Object.keys(NOMBRES).forEach(function(id){
+  ALIAS[sinAcentos(NOMBRES[id]).replace(/ \(.*\)/,"")] = id;
+});
+function buscar(){
+  var q = $("buscador").value.trim();
+  if (!q) return;
+  var m = q.match(/^(.+?)\s+(\d+)(?:\s*[:.]\s*(\d+))?$/);
+  if (m){
+    var id = ALIAS[sinAcentos(m[1].trim())];
+    if (id && disponible(id) && librosDelCanon().indexOf(id) >= 0){
+      estado.libro = id;
+      estado.capitulo = Math.min(+m[2], capitulosDe(id) || +m[2]);
+      renderLibros(); abrirCapitulo(m[3] ? +m[3] : null);
+      return;
+    }
+  }
+  $("contenido").innerHTML = '<h2 class="titulo">Buscar «'+esc(q)+'»</h2>'
+    + '<p class="estado">Descargando el índice de la traducción para buscar en todo el texto… '
+    + "(la primera vez puede tardar unos segundos)</p>";
+  var aguja = sinAcentos(q);
+  indiceDe(estado.traduccion).then(function(datos){
+    var enCanon = {};
+    librosDelCanon().forEach(function(id){ enCanon[id]=1; });
+    var resultados = [];
+    (datos.books||[]).forEach(function(b){
+      if (!enCanon[b.id]) return;
+      (b.chapters||[]).forEach(function(c){
+        versiculosDeCapitulo(c.chapter).forEach(function(v){
+          if (v.texto && sinAcentos(v.texto).indexOf(aguja) >= 0 && resultados.length < 200)
+            resultados.push({libro:b.id, capitulo:c.chapter.number, verso:v.n, texto:v.texto});
+        });
+      });
+    });
+    var html = '<h2 class="titulo">«'+esc(q)+'»</h2><p class="fuente">'
+      + resultados.length + (resultados.length>=200 ? "+ " : " ")
+      + "resultado(s) en " + esc(TR[estado.traduccion].label) + "</p><div class=\"resultados\">";
+    if (!resultados.length) html += '<p class="estado">Sin resultados en esta traducción y canon. '
+      + "Prueba con otra palabra o cambia de traducción.</p>";
+    resultados.forEach(function(r,i){
+      html += '<button type="button" class="resultado" data-i="'+i+'"><b>'
+        + esc(NOMBRES[r.libro]||r.libro)+" "+r.capitulo+":"+r.verso+"</b> — "+esc(r.texto)+"</button>";
+    });
+    $("contenido").innerHTML = html + "</div>";
+    Array.prototype.forEach.call($("contenido").querySelectorAll(".resultado"), function(b){
+      b.onclick = function(){
+        var r = resultados[+b.getAttribute("data-i")];
+        estado.libro = r.libro; estado.capitulo = r.capitulo;
+        renderLibros(); abrirCapitulo(r.verso);
+      };
+    });
+  }).catch(function(){
+    $("contenido").innerHTML = '<h2 class="titulo">Buscar «'+esc(q)+'»</h2>'
+      + '<p class="estado"><b>No se pudo descargar el índice.</b> Revisa tu conexión e inténtalo de nuevo.</p>';
+  });
+}
+
+/* ============ Descarga sin conexión ============ */
+function descargar(){
+  var btn = $("btnDescargar"), nota = $("descargaNota");
+  btn.disabled = true;
+  nota.textContent = "Preparando tu copia sin conexión con la traducción completa… puede tardar unos segundos.";
+  indiceDe(estado.traduccion).then(function(datos){
+    var clon = document.documentElement.cloneNode(true);
+    var viejo = clon.querySelector("#offline-data");
+    if (viejo) viejo.remove();
+    var cont = clon.querySelector("#contenido"); if (cont) cont.innerHTML = "";
+    var lib = clon.querySelector("#libros"); if (lib) lib.innerHTML = "";
+    var notaEl = clon.querySelector("#descargaNota"); if (notaEl) notaEl.textContent = "";
+    var s = document.createElement("script");
+    s.id = "offline-data";
+    s.textContent = "window.__OFFLINE_TR__=" + JSON.stringify(estado.traduccion)
+      + ";window.__OFFLINE__=" + JSON.stringify(datos).replace(/<\//g,"<\\/") + ";";
+    clon.querySelector("body").appendChild(s);
+    var html = "<!doctype html>\n" + clon.outerHTML;
+    var blob = new Blob([html], {type:"text/html;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "biblia-testamentum.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    nota.textContent = "Listo: se descargó «biblia-testamentum.html» ("
+      + (blob.size/1048576).toFixed(1) + " MB) con " + TR[estado.traduccion].label
+      + " completa. Ábrelo en cualquier navegador, sin internet. "
+      + "Los libros etíopes especiales (Enoc y Meqabyan) sí necesitan conexión.";
+  }).catch(function(){
+    nota.textContent = "No se pudo preparar la copia: revisa tu conexión e inténtalo de nuevo.";
+  }).then(function(){ btn.disabled = false; });
+}
+
+/* ============ Arranque ============ */
+$("traduccion").onchange = function(){
+  estado.traduccion = this.value;
+  if (estado.comparar === estado.traduccion) estado.comparar = "";
+  renderTraducciones();
+  cargarLibros().then(function(){
+    if (!disponible(estado.libro)){
+      estado.libro = librosDelCanon().filter(disponible)[0] || "GEN"; estado.capitulo = 1;
+    }
+    renderLibros(); abrirCapitulo();
+  });
+};
+$("comparar").onchange = function(){ estado.comparar = this.value; abrirCapitulo(); };
+$("btnBuscar").onclick = buscar;
+$("buscador").addEventListener("keydown", function(e){ if (e.key === "Enter") buscar(); });
+$("btnDescargar").onclick = descargar;
+$("btnLibros").onclick = function(){ $("libros").classList.toggle("abierto"); };
+$("btnMas").onclick = function(){ estado.fs = Math.min(26, estado.fs+1); abrirCapitulo(); };
+$("btnMenos").onclick = function(){ estado.fs = Math.max(15, estado.fs-1); abrirCapitulo(); };
+
+if (OFFLINE_TR && TR[OFFLINE_TR]){
+  estado.traduccion = OFFLINE_TR;
+  Object.keys(CANONES).forEach(function(c){
+    if (CANONES[c].traducciones.indexOf(OFFLINE_TR) >= 0 && estado.canon === "catolico"
+        && CANONES.catolico.traducciones.indexOf(OFFLINE_TR) < 0) estado.canon = c;
+  });
+  $("descargaNota").textContent = "Copia sin conexión: incluye " + TR[OFFLINE_TR].label + " completa.";
+}
+renderCanones(); renderTraducciones();
+$("estado").remove();
+cargarLibros().then(function(){ renderLibros(); abrirCapitulo(); });
+</script>
+</body>
+</html>
