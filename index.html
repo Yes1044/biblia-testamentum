@@ -91,7 +91,7 @@
     header{position:static}
   }
 </style>
-</head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"></head>
 <body>
 <header>
   <h1><span class="cross">✚</span> Biblia Testamentum</h1>
@@ -647,10 +647,5 @@ renderCanones(); renderTraducciones();
 $("estado").remove();
 cargarLibros().then(function(){ renderLibros(); abrirCapitulo(); });
 </script>
-  <script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js');
-}
-  </script>
-</body>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script></body>
 </html>

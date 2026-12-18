@@ -1,38 +1,5 @@
-const CACHE = 'biblia-testamentum-v1';
-const ARCHIVOS = [
-  './',
-  './index.html'
-];
-
-self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ARCHIVOS))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((claves) =>
-      Promise.all(
-        claves.filter((c) => c !== CACHE).map((c) => caches.delete(c))
-      )
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (e) => {
-  e.respondWith(
-    caches.match(e.request).then((enCache) => {
-      const red = fetch(e.request)
-        .then((respuesta) => {
-          const copia = respuesta.clone();
-          caches.open(CACHE).then((cache) => cache.put(e.request, copia));
-          return respuesta;
-        })
-        .catch(() => enCache);
-      return enCache || red;
-    })
-  );
-});
+const CACHE='biblia-testamentum-v2';
+const ARCHIVOS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARCHIVOS)));self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(c=>c!==CACHE).map(c=>caches.delete(c)))));self.clients.claim();});
+self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request).then(r=>{const x=r.clone();caches.open(CACHE).then(cc=>cc.put(e.request,x));return r;})));});
