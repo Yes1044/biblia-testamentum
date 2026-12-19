@@ -273,7 +273,7 @@ function cargarLibros(){
 }
 function textoPlano(contenido){
   if (typeof contenido === "string") return contenido;
-  if (Array.isArray(contenido)) return contenido.map(textoPlano).join("");
+  if (Array.isArray(contenido)) return contenido.map(textoPlano).join("").replace(/[ \t]{2,}/g, " ").replace(/ ([,.;:!?%)\]])/g, "$1");
   if (contenido && typeof contenido === "object"){
     if (contenido.noteId !== undefined) return "";
     if (typeof contenido.text === "string") return contenido.text;
