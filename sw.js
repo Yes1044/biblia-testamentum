@@ -1,5 +1,5 @@
 /* Caché de la app (HTML, iconos…): se renueva en cada versión. */
-const SHELL_CACHE='biblia-testamentum-shell-v1';
+const SHELL_CACHE='biblia-testamentum-shell-v4';
 /* Caché de los textos bíblicos ya consultados: nunca se borra al actualizar,
    para no perder lo que el lector ya guardó para leer sin conexión. */
 const DATA_CACHE='biblia-testamentum-data-v1';
@@ -17,9 +17,23 @@ self.addEventListener('activate',e=>{
   self.clients.claim();
 });
 
+/* Navegación: se abre SIEMPRE la copia guardada (arranca al instante aunque la red sea mala o esté colgada)
+   y, si tiene más de 6 h, se actualiza en segundo plano. Solo se guardan respuestas correctas y directas
+   (nunca un 404, un portal de wifi ni una redirección), para no pisar la copia buena. */
+const MAX_EDAD_MS = 6 * 3600 * 1000;
+function esBuena(r){ return r && r.ok && r.type === 'basic' && !r.redirected; }
+function esVieja(r){ const d = Date.parse(r.headers.get('date') || ''); return !d || Date.now() - d > MAX_EDAD_MS; }
+async function navegar(e, nombreCache){
+  const cache = await caches.open(nombreCache);
+  const copia = await cache.match('./index.html');
+  const actualizar = () => fetch(e.request).then(r => esBuena(r) ? cache.put('./index.html', r.clone()).then(() => r) : r).catch(() => null);
+  if (copia){ if (esVieja(copia)) e.waitUntil(actualizar()); return copia; }
+  return (await actualizar()) || Response.error();
+}
 self.addEventListener('fetch',e=>{
   const req=e.request;
   if(req.method!=='GET') return;
+  if(req.mode==='navigate' && new URL(req.url).origin===self.location.origin){ e.respondWith(navegar(e,SHELL_CACHE)); return; }
   const esMismoOrigen = new URL(req.url).origin===self.location.origin;
   const destino = esMismoOrigen ? SHELL_CACHE : DATA_CACHE;
   e.respondWith(
